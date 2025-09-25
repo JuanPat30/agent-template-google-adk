@@ -1,93 +1,214 @@
-# bycerebro-agent-template
+# Cerebro Base Template
 
+Template base para crear agentes con el Agent Development Kit (ADK) de Google. Incluye un agente principal Dummy listo para personalizar y ejemplos mínimos de herramientas.
 
+## Features
 
-## Getting started
+- Arquitectura multi-agente (opcional)
+- Construido con el Agent Development Kit de Google
+- Diseño modular y escalable
+- Integración sencilla con tus sistemas y datos
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Prerrequisitos
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- Python 3.10+
+- pip
+- Git
 
-## Add your files
+## Instalación
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### 1. Crear y activar entorno virtual
+
+#### macOS/Linux
+```bash
+# Crear entorno virtual
+python3 -m venv venv
+
+# Activar entorno virtual
+source venv/bin/activate
+```
+
+#### Windows
+```bash
+# Crear entorno virtual
+python -m venv venv
+
+# Activar entorno virtual (PowerShell)
+.\venv\Scripts\Activate.ps1
+
+# O si usas Command Prompt (cmd.exe)
+venv\Scripts\activate.bat
+```
+
+### 2. Instalar dependencias
+
+Con el entorno virtual activo, instala las dependencias:
+
+```bash
+# Instalar dependencias
+pip install -r requirements.txt
+```
+
+## Estructura del proyecto
 
 ```
-cd existing_repo
-git remote add origin https://git.sitimapa.co/productos-servinformacion/cerebro/bycerebro-agent-template.git
-git branch -M main
-git push -uf origin main
+cerebro-base-template/
+├── app/
+│   ├── agent.py                 # Define el root_agent
+│   ├── agent_engine_app.py      # Despliegue a Agent Engine
+│   ├── agents/
+│   │   ├── principal.py         # Agente Dummy de ejemplo
+│   │   └── ventas.py            # Archivo con nota deprecada (guía)
+│   └── tools/
+│       ├── __init__.py          # Exporta herramientas
+│       ├── common.py            # Ejemplo: get_current_date
+│       ├── charts.py            # Utilidad para ECharts (opcional)
+│       └── bigquery.py          # Ejemplo de herramienta BigQuery (demo)
+├── requirements.txt
+└── README.md
 ```
 
-## Integrate with your tools
+## Uso rápido
 
-- [ ] [Set up project integrations](https://git.sitimapa.co/productos-servinformacion/cerebro/bycerebro-agent-template/-/settings/integrations)
+1. Clona este repositorio
+2. Crea el entorno virtual e instala dependencias
+3. Configura variables de entorno básicas
+4. Despliega o ejecuta localmente
 
-## Collaborate with your team
+### Ejecutar localmente
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Desde la raíz del proyecto ejecuta:
 
-## Test and Deploy
+```bash
+# Verifica directorio
+pwd
 
-Use the built-in continuous integration in GitLab.
+# PYTHONPATH
+export PYTHONPATH=$PWD:$PYTHONPATH
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+# Ejecutar
+uv run app/agent_engine_app.py \
+  --project ${PROJECT_ID} \
+  --location ${REGION} \
+  --agent-name demo-agent \
+  --requirements-file requirements.txt
+```
 
-***
+## Despliegue (Agent Engine)
 
-# Editing this README
+### Instalar UV
+```bash
+pip install uv
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Desplegar
 
-## Suggestions for a good README
+```bash
+uv run app/agent_engine_app.py \
+  --project ${PROJECT_ID} \
+  --location ${REGION} \
+  --agent-name demo-agent \
+  --requirements-file requirements.txt
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Ejemplo:
+```bash
+uv run app/agent_engine_app.py \
+  --project my-gcp-project \
+  --location us-central1 \
+  --agent-name demo-agent \
+  --requirements-file requirements.txt
+```
 
-## Name
-Choose a self-explaining name for your project.
+Asegúrate de definir:
+- `PROJECT_ID`: ID de tu proyecto de Google Cloud
+- `REGION`: Región de despliegue (p. ej., us-central1)
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+## Cómo personalizar el template
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+El agente principal Dummy vive en `app/agents/principal.py` y se expone como `root_agent` en `app/agent.py`.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- Cambia el modelo en `app/constants.py`.
+- Agrega herramientas en `app/tools/` y expórtalas en `app/tools/__init__.py`.
+- Crea sub-agentes en `app/agents/` y conéctalos desde `app/agent.py`.
+- Ajusta textos, instrucciones y descripciones a tu dominio.
+- Integra datos: usa `app/tools/bigquery.py` como referencia y reemplaza dataset/tablas por las tuyas.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Ejemplo mínimo de sub-agente:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```python
+from google.adk.agents import Agent
+from app.constants import MODEL_GEMINI_PRO
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+mi_subagente = Agent(
+    model=MODEL_GEMINI_PRO,
+    name="mi_subagente",
+    description="Sub-agente de ejemplo",
+    instruction="Responde en español y ayuda con X tarea.",
+)
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Para usarlo, impórtalo en `app/agent.py` y añádelo a tus `sub_agents` o conviértelo en el `root_agent`.
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Licencia
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+Este proyecto está bajo licencia MIT. Revisa el archivo LICENSE si está presente.
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
 
-## License
-For open source projects, say how it is licensed.
+## Probar por REST (opcional)
+Guía rápida para interactuar con Agent Engine por REST (ver doc oficial de Google Cloud).
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Referencia: [Documentación de Agent Engine REST API](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/use/adk?hl=es-419#rest)
+
+1. Obtener la instancia
+```bash
+curl \
+-H "Authorization: Bearer $(gcloud auth print-access-token)" \
+-H "Content-Type: application/json" \
+https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/reasoningEngines/${REASONING_ENGINE_ID}
+```
+
+2. Crear sesión de usuario
+```bash
+curl \
+-H "Authorization: Bearer $(gcloud auth print-access-token)" \
+-H "Content-Type: application/json" \
+https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/reasoningEngines/${REASONING_ENGINE_ID}:query -d '{"class_method": "create_session", "input": {"user_id": "useridsession01"},}'
+```
+This will return the created session and its corresponding ID.
+
+3. Listar sesiones
+```bash
+curl \
+-H "Authorization: Bearer $(gcloud auth print-access-token)" \
+-H "Content-Type: application/json" \
+https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/reasoningEngines/${REASONING_ENGINE_ID}:query -d '{"class_method": "list_sessions", "input": {"user_id": "useridsession01"},}'
+```
+This will return a list of sessions, including their IDs.
+
+4. Consultar sesión
+```bash
+curl \
+-H "Authorization: Bearer $(gcloud auth print-access-token)" \
+-H "Content-Type: application/json" \
+https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/reasoningEngines/${REASONING_ENGINE_ID}:query -d '{"class_method": "get_session", "input": {"user_id": "useridsession01", "session_id": "${SESSION_ID}"},}'
+```
+
+This will return the session information.
+
+5. Enviar un mensaje
+```bash
+curl \
+-H "Authorization: Bearer $(gcloud auth print-access-token)" \
+-H "Content-Type: application/json" \
+https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/reasoningEngines/${REASONING_ENGINE_ID}:streamQuery?alt=sse -d '{
+  "class_method": "stream_query",
+  "input": {
+    "user_id": "useridsession01",
+    "session_id": "4699115334777438208",
+    "message": "Hola!, que puedes hacer por mi?",
+  }
+}'
+```

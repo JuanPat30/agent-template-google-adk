@@ -1,0 +1,96 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon\r
+
+# System files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+.python-version
+
+# Packaging / build
+build/
+dist/
+downloads/
+eggs/
+.eggs/
+sdist/
+wheels/
+share/python-wheels/
+*.egg-info/
+*.egg
+MANIFEST
+
+# Installer logs
+pip-wheel-metadata/
+pip-log.txt
+
+# Testing / coverage
+.pytest_cache/
+.cache/
+.coverage
+.coverage.*
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+htmlcov/
+
+# Type checking / linters
+.mypy_cache/
+.pytype/
+.pyrightcache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Editors / IDE
+.vscode/
+.idea/
+*.iml
+*.sublime-project
+*.sublime-workspace
+
+# dotenv / secrets
+.env
+.env.*
+!.env.example
+!.env*.example
+.envrc
+.direnv/
+
+# Databases
+*.sqlite3
+*.db
+
+# Compiled extensions
+*.so
+*.dylib
+*.dll
+
+# Temp files
+*.swp
+*.swo
+*~
+
