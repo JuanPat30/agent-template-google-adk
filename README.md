@@ -114,7 +114,7 @@ uv run app/agent_engine_app.py \
 Ejemplo:
 ```bash
 uv run app/agent_engine_app.py \
-  --project my-gcp-project \
+  --project bycerebro-agents-servi-dev \
   --location us-central1 \
   --agent-name demo-agent \
   --requirements-file requirements.txt
