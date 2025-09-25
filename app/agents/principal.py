@@ -1,6 +1,6 @@
 from google.adk.agents import Agent
 from app.constants import MODEL_GEMINI_FLASH
-from app.tools import get_current_date, build_echarts
+from app.tools import get_current_date
 
 
 # Dummy principal agent for template projects.
@@ -22,16 +22,6 @@ principal_agent = Agent(
         "- Edita app/agent.py para cambiar instrucciones y sub-agentes\n"
         "- Actualiza despliegue en app/agent_engine_app.py\n\n"
         "Si el usuario pide ejemplos, sugiere 3-4 ideas de personalización breves.\n\n"
-        "USO DE build_echarts:\n"
-        "- Cuando el usuario quiera un gráfico, usa la herramienta `build_echarts`.\n"
-        "- Parámetros principales: `rows_json` (JSON con lista de filas o {result:[...]}, "
-        "`group_by_csv` (p.ej. 'fecha,categoria'), `chart_type` (line, bar, pie, "
-        "stacked, grouped), `title` y opcional `measure_key`.\n"
-        "- Tu RESPUESTA debe ser SIEMPRE únicamente un bloque markdown JSON con el "
-        "resultado de `build_echarts`, sin texto adicional. Ejemplo de formato:\n"
-        "```json\n{\n  \"type\": \"echarts\",\n  \"option\": { ... }\n}\n```\n"
     ),
-    tools=[get_current_date, build_echarts],
+    tools=[get_current_date],
 )
-
-
