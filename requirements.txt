@@ -8,5 +8,6 @@ google-auth>=2.22.0
 google-api-python-client>=2.142.0
 deprecated>=1.2.14
 google-cloud-bigquery
+google-cloud-firestore
 pandas
 db-dtypes
