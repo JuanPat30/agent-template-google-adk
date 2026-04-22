@@ -79,6 +79,7 @@ logs/
 !.env*.example
 .envrc
 .direnv/
+.kiro/
 
 # Databases
 *.sqlite3

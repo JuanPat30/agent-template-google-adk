@@ -1,40 +1,48 @@
-from typing import Dict, Any, Optional
+from typing import Any, Dict
+
 from google.adk.tools.tool_context import ToolContext
 from google.cloud import firestore
 
+from app.config import settings
+
+
 def get_schedule_availability(tool_context: ToolContext) -> Dict[str, Any]:
-    """
-    Obtiene la disponibilidad de horarios configurada en Firestore para responder preguntas 
-    relacionadas con horarios de atención.
-    Busca en la colección 'settings', documento 'schedule', y retorna el campo 'available'.
+    """Fetch a Firestore document and return its contents.
+
+    Reads from the collection/document configured in .env
+    (FIRESTORE_COLLECTION, FIRESTORE_DOCUMENT, FIRESTORE_DATABASE).
 
     Args:
-        tool_context (ToolContext): Opcional para auth.
+        tool_context: ADK tool context (carries session state; unused for auth).
 
     Returns:
-        Dict[str, Any]: Diccionario con la información del campo 'available' del documento 'schedule', o error en caso de fallo.
+        {"result": <document_data>} on success, or
+        {"status": "error", "error_message": "..."} on failure.
     """
-    print("--- Tool: get_schedule_availability called ---")
+    print(
+        f"--- Tool: get_schedule_availability — "
+        f"{settings.firestore_collection}/{settings.firestore_document} ---"
+    )
     try:
-        # Usa el cliente por defecto que asume el entorno o variables de entorno
-        db = firestore.Client(database="(default)")
-        
-        # Referencia al documento especifico
-        doc_ref = db.collection("settings").document("schedule")
+        db = firestore.Client(database=settings.firestore_database)
+        doc_ref = (
+            db.collection(settings.firestore_collection)
+            .document(settings.firestore_document)
+        )
         doc = doc_ref.get()
 
-        if doc.exists:
-            data = doc.to_dict()
-            # Retorna especificamente el campo "available" o todo si no existe ese campo pero sí el documento
-            available_data = data.get("available", data)
-            return {"result": available_data}
-        else:
-            return {"result": "No se encontró configuración de horarios (documento 'schedule' en la colección 'settings')."}
+        if not doc.exists:
+            return {
+                "result": None,
+                "message": (
+                    f"Document '{settings.firestore_document}' not found in "
+                    f"collection '{settings.firestore_collection}'."
+                ),
+            }
 
-    except Exception as e:
-        error_msg = f"Error obteniendo horarios de Firestore: {str(e)}"
+        return {"result": doc.to_dict()}
+
+    except Exception as exc:
+        error_msg = f"Firestore error: {exc}"
         print(f"--- Tool: {error_msg} ---")
-        return {
-            "status": "error",
-            "error_message": error_msg
-        }
+        return {"status": "error", "error_message": error_msg}

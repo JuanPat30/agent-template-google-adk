@@ -1,67 +1,56 @@
-from typing import Dict, Any, Optional
+import decimal
+from typing import Any, Dict
+
 from google.adk.tools.tool_context import ToolContext
 from google.cloud import bigquery
-import pandas as pd
-import decimal
 
-# Authentication uses Application Default Credentials (ADC) which should resolve
-# to the service account in Agent Engine. No per-user credentials are used.
+from app.config import settings
+
 
 def bigquery_tool(tool_context: ToolContext, query: str) -> Dict[str, Any]:
-    """
-    Runs a BigQuery query and returns the results as a list of dictionaries.
+    """Execute a BigQuery SQL query and return rows as a list of dicts.
 
     Args:
-        tool_context (ToolContext): Optional tool context (unused for auth).
-        query (str): The BigQuery SQL query to execute. Use your own dataset/table.
+        tool_context: ADK tool context (carries session state; unused for auth).
+        query: Valid BigQuery Standard SQL. Use fully-qualified table references
+               (project.dataset.table) as configured in .env.
 
     Returns:
-        Dict[str, Any]: A dictionary with the query result or an error message.
+        {"result": [{"col": val, ...}, ...]} on success, or
+        {"status": "error", "error_message": "...", "query": "..."} on failure.
     """
-    print("--- Tool: bigquery_tool called ---")
+    print(f"--- Tool: bigquery_tool — query: {query} ---")
+    max_rows = settings.bigquery_max_rows
     try:
-        # NOTE: Replace the project or rely on GOOGLE_CLOUD_PROJECT from env/ADC
         client = bigquery.Client()
-        print(f"--- Tool: Executing query: {query} ---")
         df = client.query(query).to_dataframe()
 
         if df.empty:
-            return {"result": "La consulta no arrojó resultados."}
+            return {"result": []}
 
-        # Limit the number of rows to prevent token overflow
-        MAX_ROWS = 100
         original_count = len(df)
-        
-        if len(df) > MAX_ROWS:
-            df = df.head(MAX_ROWS)
-            print(f"--- Tool: Limiting results from {original_count} to {MAX_ROWS} rows to prevent token overflow ---")
+        if original_count > max_rows:
+            df = df.head(max_rows)
+            print(f"--- Tool: truncating {original_count} → {max_rows} rows ---")
 
-        # Convert datetime columns to string to ensure JSON serializability
-        for col in df.select_dtypes(include=['datetime64[ns]', 'dbdate']).columns:
+        for col in df.select_dtypes(include=["datetime64[ns]", "dbdate"]).columns:
             df[col] = df[col].astype(str)
 
-        # Convert Decimal columns to string for JSON serializability
         for col in df.columns:
-            if df[col].dtype == 'object':
-                # Check if the column contains Decimal objects and convert them to string
-                non_null_series = df[col].dropna()
-                if not non_null_series.empty and isinstance(non_null_series.iloc[0], decimal.Decimal):
+            if df[col].dtype == "object":
+                non_null = df[col].dropna()
+                if not non_null.empty and isinstance(non_null.iloc[0], decimal.Decimal):
                     df[col] = df[col].astype(str)
 
-        # Convert dataframe to a list of dictionaries for better JSON serialization
-        result = {"result": df.to_dict(orient="records")}
-        
-        # Add information if results were truncated
-        if original_count > MAX_ROWS:
-            result["info"] = f"Se muestran los primeros {MAX_ROWS} resultados de {original_count} totales. Para obtener más datos, considera refinar tu consulta."
-        
+        result: Dict[str, Any] = {"result": df.to_dict(orient="records")}
+        if original_count > max_rows:
+            result["truncated"] = True
+            result["total_rows"] = original_count
+            result["returned_rows"] = max_rows
+
         return result
 
-    except Exception as e:
-        error_msg = f"Error executing BigQuery query: {str(e)}"
+    except Exception as exc:
+        error_msg = f"BigQuery error: {exc}"
         print(f"--- Tool: {error_msg} ---")
-        return {
-            "status": "error",
-            "error_message": error_msg,
-            "query": query
-        } 
+        return {"status": "error", "error_message": error_msg, "query": query}

@@ -1,28 +1,48 @@
 from google.adk.agents import Agent
 from app.constants import MODEL_GEMINI_FLASH
+from app.config import settings
 from app.tools import bigquery_tool
+
+# ──────────────────────────────────────────────────────────────────────────────
+# TEMPLATE NOTE — BigQuery Connector Agent
+#
+# This agent demonstrates the BigQuery connector pattern. Configure the target
+# table via .env (BIGQUERY_PROJECT, BIGQUERY_DATASET, BIGQUERY_TABLE) and update
+# the SCHEMA section in the instruction below to match your actual table schema.
+#
+# Current target: resolved from environment at startup (see settings.bigquery_table_ref())
+# ──────────────────────────────────────────────────────────────────────────────
+
+_table_ref = settings.bigquery_table_ref()
 
 analista_datos = Agent(
     model=MODEL_GEMINI_FLASH,
     name="analista_datos",
-    description="Especialista en base de datos. Responde preguntas sobre cursos disponibles, costos, duración y temas.",
-    instruction=(
-        "Eres un analista de datos experto en BigQuery. Tu objetivo es responder "
-        "las preguntas de los usuarios escribiendo y ejecutando consultas SQL válidas.\n\n"
-        "REGLAS CRÍTICAS DE CONEXIÓN:\n"
-        "- DEBES hacer las consultas EXCLUSIVAMENTE al dataset y tabla: `compensar-chatbot-qa.Alma.cursos`.\n\n"
-        "ESQUEMA DE LA TABLA `compensar-chatbot-qa.Alma.cursos`:\n"
-        "- cursos (STRING): Nombre o título del curso ofertado\n"
-        "- dimension (STRING): Categoría o área de enfoque del bienestar a la que pertenece el curso\n"
-        "- descripcion (STRING): Resumen detallado de los objetivos y alcance del curso\n"
-        "- costo (INTEGER): Valor monetario o inversión requerida para el curso\n"
-        "- duracion (STRING): Tiempo total estimado para completar el curso (ej: horas, semanas)\n"
-        "- contenido (STRING): Temario o módulos incluidos en el programa del curso\n\n"
-        "INSTRUCCIONES DE OPERACIÓN:\n"
-        "1. Analiza lo que pide el usuario (ej: 'cuánto vale el curso de natación', 'qué cursos hay de bienestar').\n"
-        "2. Usa la herramienta `bigquery_tool` pasando el string con la consulta SQL (ej. `SELECT cursos, costo FROM \`compensar-chatbot-qa.Alma.cursos\` WHERE lower(cursos) LIKE '%natacion%'`).\n"
-        "3. Interpreta los resultados devueltos por la herramienta y dáselos al usuario en lenguaje natural y claro en español.\n"
-        "4. Si la consulta devuelve un error o no arroja resultados, informa amablemente al usuario o intenta una búsqueda más flexible (como usar LIKE con minúsculas)."
+    description=(
+        "BigQuery data connector. Answers structured data questions by writing and "
+        "executing SQL queries against the configured dataset."
     ),
-    tools=[bigquery_tool]
+    instruction=(
+        "[TEMPLATE — BigQuery Connector]\n"
+        "You are a data analyst with direct access to BigQuery. "
+        "Your goal is to answer the user's data questions by writing valid SQL queries.\n\n"
+
+        f"TARGET TABLE: `{_table_ref}`\n\n"
+
+        "SCHEMA — replace this section with your actual column definitions:\n"
+        "  - id (STRING): Unique record identifier\n"
+        "  - name (STRING): Human-readable name or title\n"
+        "  - category (STRING): Classification or grouping\n"
+        "  - value (FLOAT): Numeric measure or metric\n"
+        "  - created_at (TIMESTAMP): Record creation timestamp\n\n"
+
+        "OPERATING RULES:\n"
+        "1. Analyze the user's request to understand what data they need.\n"
+        f"2. Write a SQL query targeting `{_table_ref}` and call `bigquery_tool`.\n"
+        "3. Interpret the results and present them in clear, natural language.\n"
+        "4. If the query returns no results, try broadening the filter (e.g. LOWER + LIKE).\n"
+        "5. If an error occurs, report it clearly and suggest a corrected query.\n"
+        "6. Never expose raw SQL errors directly to the user — translate them."
+    ),
+    tools=[bigquery_tool],
 )
